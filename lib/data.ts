@@ -117,7 +117,7 @@ export const astrologers = [
 
 export const services = [
   { icon: "🔯", name: "Kundli Reading", description: "Detailed birth chart analysis with planetary positions", popular: true },
-  { icon: "💍", name: "Marriage Matching", description: "Kundali Milan & compatibility analysis for couples", popular: true },
+  { icon: "💍", name: "Marriage Matching", description: "AI Ashtakoot compatibility, Mangal Dosha check & wedding dates — ₹99", popular: true },
   { icon: "💼", name: "Career Guidance", description: "Best career paths based on your planetary alignment", popular: false },
   { icon: "❤️", name: "Love & Relationships", description: "Find your soulmate timing and relationship guidance", popular: true },
   { icon: "💰", name: "Business Astrology", description: "Auspicious timing for business launch & decisions", popular: false },
