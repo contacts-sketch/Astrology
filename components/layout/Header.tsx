@@ -4,8 +4,14 @@ import Link from "next/link";
 import { Menu, X, Star, Wallet, User, ChevronDown } from "lucide-react";
 
 const navLinks = [
-  { href: "/kundli", label: "AI Kundli" },
-  { href: "/chat", label: "AI Chat" },
+  {
+    label: "AI Tools",
+    dropdown: [
+      { href: "/kundli", label: "🔯 AI Kundli — ₹99" },
+      { href: "/marriage", label: "💍 Marriage Matching — ₹99" },
+      { href: "/chat", label: "🤖 AI Astrology Chat" },
+    ],
+  },
   {
     label: "Astrologers",
     dropdown: [
@@ -20,7 +26,10 @@ const navLinks = [
 export default function Header() {
   const [isScrolled, setIsScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+
+  const toggleDropdown = (label: string) =>
+    setOpenDropdown((prev) => (prev === label ? null : label));
 
   useEffect(() => {
     const onScroll = () => setIsScrolled(window.scrollY > 20);
@@ -55,19 +64,19 @@ export default function Header() {
               link.dropdown ? (
                 <div key={link.label} className="relative">
                   <button
-                    onClick={() => setDropdownOpen(!dropdownOpen)}
+                    onClick={() => toggleDropdown(link.label)}
                     className="flex items-center gap-1 px-4 py-2 text-cream-200/80 hover:text-gold-400 text-sm font-medium transition-colors"
                   >
                     {link.label}
-                    <ChevronDown className={`w-3 h-3 transition-transform ${dropdownOpen ? "rotate-180" : ""}`} />
+                    <ChevronDown className={`w-3 h-3 transition-transform ${openDropdown === link.label ? "rotate-180" : ""}`} />
                   </button>
-                  {dropdownOpen && (
-                    <div className="absolute top-full mt-1 left-0 w-48 bg-navy-800 border border-purple-700/40 rounded-xl shadow-xl shadow-purple-900/40 overflow-hidden">
+                  {openDropdown === link.label && (
+                    <div className="absolute top-full mt-1 left-0 w-56 bg-navy-800 border border-purple-700/40 rounded-xl shadow-xl shadow-purple-900/40 overflow-hidden z-50">
                       {link.dropdown.map((item) => (
                         <Link
                           key={item.href}
                           href={item.href}
-                          onClick={() => setDropdownOpen(false)}
+                          onClick={() => setOpenDropdown(null)}
                           className="block px-4 py-3 text-sm text-cream-200/80 hover:bg-purple-800/40 hover:text-gold-400 transition-colors"
                         >
                           {item.label}

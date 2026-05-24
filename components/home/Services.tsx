@@ -1,6 +1,17 @@
 import Link from "next/link";
 import { services } from "@/lib/data";
 
+const serviceRoutes: Record<string, string> = {
+  "Kundli Reading": "/kundli",
+  "Marriage Matching": "/marriage",
+  "Career Guidance": "/chat",
+  "Love & Relationships": "/chat",
+  "Business Astrology": "/chat",
+  "Tarot Reading": "/astrologers",
+  "Numerology": "/astrologers",
+  "Vastu Shastra": "/astrologers",
+};
+
 export default function Services() {
   return (
     <section className="py-16 md:py-24 section-purple">
@@ -22,7 +33,7 @@ export default function Services() {
           {services.map((service, i) => (
             <Link
               key={service.name}
-              href="/astrologers"
+              href={serviceRoutes[service.name] || "/astrologers"}
               className="group glass-card rounded-2xl p-5 card-hover text-center cursor-pointer relative overflow-hidden"
             >
               {service.popular && (

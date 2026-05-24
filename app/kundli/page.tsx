@@ -1,74 +1,110 @@
 "use client";
 import { useState } from "react";
 import Link from "next/link";
-import { planets } from "@/lib/data";
-import { Download, Share2, Lock, CheckCircle, Loader2 } from "lucide-react";
+import { planets, dashaData } from "@/lib/data";
+import { Download, Share2, CheckCircle, Loader2, Lock, CreditCard, Smartphone, Wallet, Shield } from "lucide-react";
 
-const steps = ["Birth Details", "Generating", "Your Report"];
+const STEPS = ["Birth Details", "Pay ₹99", "AI Generating", "Your Kundli"];
 
-const dashas = [
-  { planet: "Sun", start: "1990", end: "1996", years: 6, active: false },
-  { planet: "Moon", start: "1996", end: "2006", years: 10, active: false },
-  { planet: "Mars", start: "2006", end: "2013", years: 7, active: false },
-  { planet: "Rahu", start: "2013", end: "2031", years: 18, active: true },
-  { planet: "Jupiter", start: "2031", end: "2047", years: 16, active: false },
-  { planet: "Saturn", start: "2047", end: "2066", years: 19, active: false },
+const generatingSteps = [
+  { label: "Calculating exact planetary positions", done: true },
+  { label: "Building Lagna & Navamsha charts", done: true },
+  { label: "Computing Vimshottari Dasha periods", done: true },
+  { label: "Analysing Yoga formations & aspects", done: true },
+  { label: "Generating 50-page AI report", done: false },
+];
+
+const reportSections = [
+  { icon: "🧠", title: "Personality & Nature", preview: "You are a natural leader with deep intuition. Your Moon in Cancer gives you strong emotional intelligence, while Mars in Scorpio adds fierce determination. You thrive in roles requiring creativity and authority.", color: "from-purple-800 to-purple-900" },
+  { icon: "💼", title: "Career & Profession", preview: "Jupiter in the 9th house strongly favours education, law, publishing, and consulting. The current Rahu Dasha (2013–2031) accelerates career growth through unconventional paths, especially after 2026. Best years for promotion: 2026–2028.", color: "from-blue-800 to-blue-900" },
+  { icon: "❤️", title: "Love & Marriage", preview: "Venus in Taurus (2nd house) indicates a loyal and sensual approach to relationships. Marriage is strongly indicated between ages 28–34. Your ideal partner has strong Jupiter or Venus in their chart. Beware of Rahu's influence causing delays until 2027.", color: "from-pink-800 to-pink-900" },
+  { icon: "💰", title: "Wealth & Finance", preview: "Saturn in the 10th house creates steady long-term wealth accumulation through hard work. Avoid speculative investments until 2026. The Jupiter transit of 2025–2026 opens excellent opportunities in real estate and mutual funds.", color: "from-green-800 to-green-900" },
+  { icon: "🏥", title: "Health Predictions", preview: "Mars in the 8th house requires attention to digestive health and stress management. Years 2025–2026 are vulnerable — prioritise sleep and avoid overworking. Regular pranayama and yoga are strongly recommended as per your chart.", color: "from-red-900 to-red-950" },
+  { icon: "🌟", title: "Spirituality & Dharma", preview: "A strong 9th house with Jupiter indicates deep spiritual inclinations. You are likely drawn to philosophy, ancient wisdom, and meditation. The Ketu period (post-2031) will mark a significant spiritual turning point in your life.", color: "from-amber-800 to-amber-900" },
+];
+
+const remedies = [
+  { planet: "Rahu", remedy: "Chant 'Om Rahave Namah' 108 times every Saturday", icon: "🙏" },
+  { planet: "Saturn", remedy: "Offer black sesame seeds to Shani temple every Saturday", icon: "🪔" },
+  { planet: "Mars", remedy: "Wear red coral (Moonga) in gold on Tuesday ring finger", icon: "💎" },
+  { planet: "Moon", remedy: "Drink water in silver vessel daily, fast on Mondays", icon: "🌙" },
 ];
 
 export default function KundliPage() {
   const [step, setStep] = useState(0);
-  const [loading, setLoading] = useState(false);
+  const [generating, setGenerating] = useState(0);
+  const [payMethod, setPayMethod] = useState<"upi" | "card" | "wallet">("upi");
+  const [upiId, setUpiId] = useState("");
   const [form, setForm] = useState({ name: "", dob: "", time: "", place: "", gender: "male" });
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }));
 
-  const handleGenerate = () => {
-    setLoading(true);
-    setStep(1);
-    setTimeout(() => {
-      setLoading(false);
-      setStep(2);
-    }, 2500);
+  const isFormValid = form.name && form.dob && form.time && form.place;
+
+  const handlePay = () => {
+    setStep(2);
+    // Simulate AI generation progress
+    let i = 0;
+    const interval = setInterval(() => {
+      i++;
+      setGenerating(i);
+      if (i >= generatingSteps.length) {
+        clearInterval(interval);
+        setTimeout(() => setStep(3), 700);
+      }
+    }, 600);
   };
 
   return (
     <div className="min-h-screen bg-navy-900 pt-20">
-      {/* Hero */}
-      <div className="bg-gradient-to-b from-purple-950 to-navy-900 py-12 px-4 text-center">
-        <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 rounded-full px-4 py-1.5 mb-4">
-          <span className="text-gold-400 text-sm">🔯 Free AI Kundli Generator</span>
+      {/* Page hero */}
+      <div className="bg-gradient-to-b from-purple-950 to-navy-900 py-10 px-4 text-center">
+        <div className="inline-flex items-center gap-2 bg-gold-500/10 border border-gold-500/20 rounded-full px-4 py-1.5 mb-3">
+          <span className="text-gold-400 text-sm">🤖 100% AI-Generated · No Human Needed</span>
         </div>
-        <h1 className="text-3xl md:text-5xl font-bold text-cream-100 mb-3">
-          Your Complete <span className="gradient-text">Vedic Birth Chart</span>
+        <h1 className="text-3xl md:text-5xl font-bold text-cream-100 mb-2">
+          Your Complete <span className="gradient-text">AI Kundli</span>
         </h1>
-        <p className="text-cream-200/65 max-w-xl mx-auto">
-          Get your AI-generated Kundli with planetary positions, dasha predictions, and detailed life analysis in under 30 seconds.
+        <p className="text-cream-200/65 max-w-lg mx-auto">
+          Enter your birth details → Pay ₹99 → Get a 50-page personalised Vedic Kundli report generated by AI in under 30 seconds.
         </p>
+        {/* Price pill */}
+        <div className="inline-flex items-center gap-3 mt-4 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2">
+          <span className="text-cream-200/50 text-sm line-through">₹499</span>
+          <span className="text-gold-400 font-bold text-xl">₹99</span>
+          <span className="text-green-400 text-xs font-semibold bg-green-500/10 px-2 py-0.5 rounded-full">80% OFF</span>
+        </div>
       </div>
 
-      <div className="max-w-4xl mx-auto px-4 py-10">
-        {/* Step indicator */}
+      <div className="max-w-3xl mx-auto px-4 py-10">
+        {/* Step progress */}
         <div className="flex items-center justify-center mb-10">
-          {steps.map((s, i) => (
+          {STEPS.map((s, i) => (
             <div key={s} className="flex items-center">
               <div className={`flex items-center justify-center w-9 h-9 rounded-full text-sm font-bold transition-all ${
-                i < step ? "bg-green-500 text-white" : i === step ? "bg-gold-500 text-navy-900" : "bg-purple-800/50 text-cream-200/40"
+                i < step ? "bg-green-500 text-white" : i === step ? "bg-gold-500 text-navy-900" : "bg-purple-800/40 text-cream-200/30"
               }`}>
                 {i < step ? <CheckCircle className="w-5 h-5" /> : i + 1}
               </div>
-              <span className={`ml-2 text-sm font-medium ${i === step ? "text-gold-400" : "text-cream-200/40"}`}>{s}</span>
-              {i < steps.length - 1 && (
-                <div className={`w-12 sm:w-24 h-0.5 mx-3 ${i < step ? "bg-green-500" : "bg-purple-800/40"}`} />
+              <span className={`ml-2 text-xs hidden sm:block font-medium ${i === step ? "text-gold-400" : i < step ? "text-green-400" : "text-cream-200/30"}`}>{s}</span>
+              {i < STEPS.length - 1 && (
+                <div className={`w-6 sm:w-14 h-0.5 mx-2 transition-colors ${i < step ? "bg-green-500" : "bg-purple-800/40"}`} />
               )}
             </div>
           ))}
         </div>
 
-        {/* Step 0: Form */}
+        {/* ── STEP 0: Birth Details ── */}
         {step === 0 && (
-          <div className="glass-card rounded-3xl p-6 md:p-10 max-w-2xl mx-auto">
-            <h2 className="text-cream-100 font-bold text-xl mb-6">Enter Your Birth Details</h2>
+          <div className="glass-card rounded-3xl p-6 md:p-10">
+            <div className="flex items-center gap-3 mb-6">
+              <div className="w-10 h-10 rounded-xl bg-gradient-to-br from-gold-500 to-gold-400 flex items-center justify-center text-navy-900 text-xl">🔯</div>
+              <div>
+                <h2 className="text-cream-100 font-bold text-xl">Enter Your Birth Details</h2>
+                <p className="text-cream-200/55 text-xs">Accuracy of time & place = accuracy of report</p>
+              </div>
+            </div>
             <div className="space-y-5">
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
@@ -80,7 +116,7 @@ export default function KundliPage() {
                   <select name="gender" value={form.gender} onChange={handleChange} className="input-premium">
                     <option value="male">Male</option>
                     <option value="female">Female</option>
-                    <option value="other">Other</option>
+                    <option value="other">Other / Prefer not to say</option>
                   </select>
                 </div>
               </div>
@@ -90,100 +126,275 @@ export default function KundliPage() {
                   <input type="date" name="dob" value={form.dob} onChange={handleChange} className="input-premium" />
                 </div>
                 <div>
-                  <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">Time of Birth *</label>
+                  <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">
+                    Exact Birth Time *
+                    <span className="text-gold-500/60 text-xs ml-1">(as precise as possible)</span>
+                  </label>
                   <input type="time" name="time" value={form.time} onChange={handleChange} className="input-premium" />
                 </div>
               </div>
               <div>
                 <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">Birth Place *</label>
                 <input name="place" value={form.place} onChange={handleChange} placeholder="e.g. Mumbai, Maharashtra, India" className="input-premium" />
-                <p className="text-cream-200/40 text-xs mt-1">For accurate results, enter the exact city and state</p>
+                <p className="text-cream-200/35 text-xs mt-1">Enter city + state + country for best results</p>
               </div>
+
+              {/* What you get */}
+              <div className="bg-purple-900/40 rounded-2xl p-4">
+                <p className="text-gold-400 text-xs font-semibold uppercase tracking-wider mb-3">What you get for ₹99</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {[
+                    "50-page full AI report", "Lagna & Navamsha charts",
+                    "All 9 planet positions", "Vimshottari Dasha timeline",
+                    "Career & Finance analysis", "Love & Marriage predictions",
+                    "Health vulnerabilities", "Personalised Vedic remedies",
+                    "Lucky numbers & colours", "PDF download included",
+                  ].map((f) => (
+                    <div key={f} className="flex items-center gap-2 text-xs text-cream-200/70">
+                      <CheckCircle className="w-3.5 h-3.5 text-green-400 flex-shrink-0" />
+                      {f}
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <button
-                onClick={handleGenerate}
-                disabled={!form.name || !form.dob || !form.time || !form.place}
+                onClick={() => setStep(1)}
+                disabled={!isFormValid}
                 className="w-full btn-gold py-4 rounded-xl text-base font-bold disabled:opacity-40 disabled:cursor-not-allowed"
               >
-                🔯 Generate My Free Kundli
+                Continue to Payment — ₹99 →
               </button>
-              <p className="text-center text-cream-200/40 text-xs">
-                Your data is private and never shared • 100% secure • Free forever
+              <p className="text-center text-cream-200/35 text-xs">
+                🔒 Your birth data is private, encrypted and never sold
               </p>
             </div>
           </div>
         )}
 
-        {/* Step 1: Loading */}
+        {/* ── STEP 1: Payment ── */}
         {step === 1 && (
-          <div className="text-center py-20">
-            <div className="relative w-32 h-32 mx-auto mb-8">
-              <div className="absolute inset-0 rounded-full border-4 border-purple-800/30" />
-              <div className="absolute inset-0 rounded-full border-4 border-gold-500 border-t-transparent animate-spin" />
-              <div className="absolute inset-4 rounded-full border-2 border-purple-600/40" />
-              <div className="absolute inset-0 flex items-center justify-center text-3xl">🔯</div>
-            </div>
-            <h2 className="text-cream-100 text-2xl font-bold mb-2">Calculating Your Kundli...</h2>
-            <p className="text-cream-200/60 mb-6">Our AI is analyzing planetary positions for your birth details</p>
-            <div className="max-w-sm mx-auto space-y-2">
-              {["Calculating planetary positions", "Analyzing house lords", "Computing Vimshottari Dasha", "Generating predictions"].map((task, i) => (
-                <div key={task} className="flex items-center gap-3 text-sm glass-card rounded-lg px-4 py-2">
-                  <Loader2 className="w-4 h-4 text-gold-400 animate-spin" />
-                  <span className="text-cream-200/70">{task}</span>
+          <div className="space-y-5">
+            {/* Order summary */}
+            <div className="glass-card rounded-2xl p-5 flex items-center justify-between">
+              <div className="flex items-center gap-3">
+                <div className="text-3xl">🔯</div>
+                <div>
+                  <p className="text-cream-100 font-bold text-sm">AI Kundli Report</p>
+                  <p className="text-cream-200/55 text-xs">{form.name} · {form.dob} · {form.place}</p>
                 </div>
-              ))}
+              </div>
+              <div className="text-right">
+                <p className="text-cream-200/40 text-xs line-through">₹499</p>
+                <p className="text-gold-400 font-bold text-2xl">₹99</p>
+              </div>
+            </div>
+
+            {/* Payment methods */}
+            <div className="glass-card rounded-3xl p-6 md:p-8">
+              <h2 className="text-cream-100 font-bold text-xl mb-5">Choose Payment Method</h2>
+
+              <div className="space-y-3 mb-6">
+                {[
+                  { id: "upi" as const, label: "UPI (PhonePe / GPay / Paytm)", icon: Smartphone, desc: "Instant · Most Popular in India" },
+                  { id: "card" as const, label: "Credit / Debit Card", icon: CreditCard, desc: "Visa · Mastercard · RuPay" },
+                  { id: "wallet" as const, label: "AstroVedika Wallet", icon: Wallet, desc: "Balance: ₹850 available" },
+                ].map(({ id, label, icon: Icon, desc }) => (
+                  <label
+                    key={id}
+                    onClick={() => setPayMethod(id)}
+                    className={`flex items-center gap-4 p-4 rounded-2xl border cursor-pointer transition-all ${
+                      payMethod === id ? "border-gold-500 bg-gold-500/10" : "border-purple-700/30 hover:border-purple-500/40"
+                    }`}
+                  >
+                    <input type="radio" name="pay" value={id} checked={payMethod === id} readOnly className="accent-gold-500" />
+                    <Icon className={`w-5 h-5 flex-shrink-0 ${payMethod === id ? "text-gold-400" : "text-cream-200/50"}`} />
+                    <div className="flex-1">
+                      <p className={`text-sm font-semibold ${payMethod === id ? "text-gold-400" : "text-cream-200/80"}`}>{label}</p>
+                      <p className="text-cream-200/45 text-xs">{desc}</p>
+                    </div>
+                    {id === "wallet" && (
+                      <span className="text-xs text-green-400 bg-green-500/10 border border-green-500/20 px-2 py-0.5 rounded-full">Sufficient</span>
+                    )}
+                  </label>
+                ))}
+              </div>
+
+              {/* UPI input */}
+              {payMethod === "upi" && (
+                <div className="mb-5">
+                  <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">UPI ID</label>
+                  <input
+                    value={upiId}
+                    onChange={(e) => setUpiId(e.target.value)}
+                    placeholder="yourname@upi or 9876543210@paytm"
+                    className="input-premium"
+                  />
+                  <div className="flex gap-2 mt-2">
+                    {["GPay", "PhonePe", "Paytm", "BHIM"].map((app) => (
+                      <button key={app} className="text-xs border border-purple-700/30 text-cream-200/55 px-2.5 py-1 rounded-lg hover:border-gold-500/30 hover:text-gold-400 transition-all">
+                        {app}
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Card input */}
+              {payMethod === "card" && (
+                <div className="space-y-3 mb-5">
+                  <div>
+                    <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">Card Number</label>
+                    <input placeholder="1234  5678  9012  3456" className="input-premium tracking-widest" maxLength={19} />
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">Expiry</label>
+                      <input placeholder="MM / YY" className="input-premium" maxLength={7} />
+                    </div>
+                    <div>
+                      <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">CVV</label>
+                      <input placeholder="•••" type="password" className="input-premium" maxLength={4} />
+                    </div>
+                  </div>
+                  <div>
+                    <label className="text-cream-200/80 text-sm font-medium mb-1.5 block">Name on Card</label>
+                    <input placeholder="As printed on card" className="input-premium" />
+                  </div>
+                </div>
+              )}
+
+              {/* Razorpay trust line */}
+              <div className="flex items-center gap-2 mb-5 p-3 bg-navy-950/60 rounded-xl">
+                <Shield className="w-4 h-4 text-green-400 flex-shrink-0" />
+                <p className="text-cream-200/50 text-xs">
+                  Secured by <span className="text-cream-200/70 font-medium">Razorpay</span> · 256-bit SSL encryption · PCI-DSS compliant · No card details stored
+                </p>
+              </div>
+
+              {/* Pay button */}
+              <button
+                onClick={handlePay}
+                className="w-full btn-gold py-4 rounded-xl text-base font-bold"
+              >
+                🔒 Pay ₹99 & Generate My Kundli
+              </button>
+              <button onClick={() => setStep(0)} className="w-full mt-3 text-cream-200/50 text-sm hover:text-cream-200 transition-colors py-2">
+                ← Edit Birth Details
+              </button>
             </div>
           </div>
         )}
 
-        {/* Step 2: Report */}
+        {/* ── STEP 2: AI Generating ── */}
         {step === 2 && (
+          <div className="glass-card rounded-3xl p-8 md:p-12 text-center">
+            {/* Spinning mandala */}
+            <div className="relative w-36 h-36 mx-auto mb-8">
+              <div className="absolute inset-0 rounded-full border-4 border-purple-800/30" />
+              <div className="absolute inset-0 rounded-full border-4 border-t-gold-500 border-r-gold-500/50 border-b-transparent border-l-transparent animate-spin" />
+              <div className="absolute inset-3 rounded-full border-2 border-l-purple-500 border-t-transparent border-r-transparent border-b-purple-500/40 animate-spin" style={{ animationDirection: "reverse", animationDuration: "1.5s" }} />
+              <div className="absolute inset-0 flex items-center justify-center text-4xl">🔯</div>
+            </div>
+
+            <h2 className="text-cream-100 text-2xl font-bold mb-1">
+              AI is Building Your Kundli
+            </h2>
+            <p className="text-cream-200/60 text-sm mb-8">
+              Analysing birth details for <span className="text-gold-400 font-medium">{form.name || "you"}</span>
+            </p>
+
+            <div className="max-w-sm mx-auto space-y-3 text-left">
+              {generatingSteps.map((s, i) => (
+                <div
+                  key={s.label}
+                  className={`flex items-center gap-3 px-4 py-3 rounded-xl border transition-all ${
+                    i < generating
+                      ? "border-green-500/30 bg-green-500/5"
+                      : i === generating
+                      ? "border-gold-500/40 bg-gold-500/5"
+                      : "border-purple-800/30 bg-transparent opacity-40"
+                  }`}
+                >
+                  {i < generating ? (
+                    <CheckCircle className="w-4 h-4 text-green-400 flex-shrink-0" />
+                  ) : i === generating ? (
+                    <Loader2 className="w-4 h-4 text-gold-400 animate-spin flex-shrink-0" />
+                  ) : (
+                    <div className="w-4 h-4 rounded-full border border-purple-600 flex-shrink-0" />
+                  )}
+                  <span className={`text-sm ${i <= generating ? "text-cream-200/80" : "text-cream-200/35"}`}>
+                    {s.label}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <p className="text-cream-200/35 text-xs mt-8">Do not close this tab · Usually takes 10–30 seconds</p>
+          </div>
+        )}
+
+        {/* ── STEP 3: Full Report ── */}
+        {step === 3 && (
           <div className="space-y-6">
-            {/* Report header */}
+            {/* Success banner */}
+            <div className="glass-card rounded-2xl p-4 flex items-center gap-3">
+              <CheckCircle className="w-6 h-6 text-green-400 flex-shrink-0" />
+              <div className="flex-1">
+                <p className="text-green-400 font-semibold text-sm">Payment successful · Kundli generated!</p>
+                <p className="text-cream-200/50 text-xs">Order ID: AV{Math.random().toString(36).slice(2, 10).toUpperCase()} · ₹99 debited</p>
+              </div>
+              <div className="flex gap-2">
+                <button className="flex items-center gap-1.5 text-xs border border-purple-700/30 text-cream-200/60 hover:text-gold-400 hover:border-gold-500/30 px-3 py-1.5 rounded-lg transition-all">
+                  <Download className="w-3.5 h-3.5" /> PDF
+                </button>
+                <button className="flex items-center gap-1.5 text-xs border border-purple-700/30 text-cream-200/60 hover:text-gold-400 hover:border-gold-500/30 px-3 py-1.5 rounded-lg transition-all">
+                  <Share2 className="w-3.5 h-3.5" /> Share
+                </button>
+              </div>
+            </div>
+
+            {/* Profile card */}
             <div className="glass-card rounded-3xl p-6 md:p-8">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
                 <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <CheckCircle className="w-5 h-5 text-green-400" />
-                    <span className="text-green-400 text-sm font-medium">Report Generated Successfully</span>
-                  </div>
                   <h2 className="text-cream-100 text-2xl font-bold">{form.name || "Arjun Kumar"}'s Kundli</h2>
-                  <p className="text-cream-200/60 text-sm mt-1">
-                    {form.dob || "15 Mar 1992"} • {form.time || "10:30 AM"} • {form.place || "Mumbai, India"}
+                  <p className="text-cream-200/55 text-sm mt-0.5">
+                    {form.dob || "15 Mar 1992"} · {form.time || "10:30 AM"} · {form.place || "Mumbai, India"}
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  <button className="flex items-center gap-2 px-4 py-2 glass-card rounded-xl text-cream-200/70 hover:text-gold-400 text-sm transition-colors">
-                    <Share2 className="w-4 h-4" /> Share
-                  </button>
-                  <button className="flex items-center gap-2 px-4 py-2 btn-purple rounded-xl text-sm">
-                    <Download className="w-4 h-4" /> Download
-                  </button>
+                <div className="flex items-center gap-3">
+                  <div className="text-center">
+                    <div className="text-gold-400 text-3xl font-bold">85</div>
+                    <div className="text-cream-200/50 text-xs">Life Score</div>
+                  </div>
                 </div>
               </div>
 
-              {/* Score cards */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+              {/* Vital stats */}
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6">
                 {[
-                  { label: "Life Score", value: "85/100", icon: "⭐" },
-                  { label: "Rashi", value: "Karka (Cancer)", icon: "🌙" },
-                  { label: "Lagna", value: "Mesha (Aries)", icon: "♈" },
-                  { label: "Nakshatra", value: "Punarvasu", icon: "✨" },
+                  { label: "Rashi", value: "Karka", sub: "Cancer", icon: "🌙" },
+                  { label: "Lagna", value: "Mesha", sub: "Aries", icon: "♈" },
+                  { label: "Nakshatra", value: "Punarvasu", sub: "Pada 3", icon: "✨" },
+                  { label: "Current Dasha", value: "Rahu", sub: "2013–2031", icon: "☊" },
                 ].map((s) => (
-                  <div key={s.label} className="bg-purple-900/40 rounded-2xl p-4 text-center">
+                  <div key={s.label} className="bg-purple-900/50 rounded-2xl p-4 text-center">
                     <div className="text-2xl mb-1">{s.icon}</div>
                     <div className="text-cream-100 font-bold text-sm">{s.value}</div>
-                    <div className="text-cream-200/55 text-xs mt-0.5">{s.label}</div>
+                    <div className="text-cream-200/50 text-xs">{s.sub}</div>
+                    <div className="text-gold-500/60 text-xs mt-0.5">{s.label}</div>
                   </div>
                 ))}
               </div>
 
-              {/* Kundli chart */}
-              <div className="grid sm:grid-cols-2 gap-6">
+              {/* Kundli charts */}
+              <div className="grid sm:grid-cols-2 gap-6 mb-6">
                 <div>
-                  <h3 className="text-gold-400 text-xs font-semibold uppercase tracking-wider mb-3">Lagna Chart (D-1)</h3>
+                  <h3 className="text-gold-400 text-xs font-semibold uppercase tracking-wider mb-3">D-1 Lagna Chart</h3>
                   <div className="kundli-grid">
-                    {["12", "Sa Ra", "Ke", "3", "11", "1st", "4th", "4", "10th", "2nd", "Ju", "5", "9th", "8th", "Ma", "Su Mo Me Ve"].map((cell, i) => (
-                      <div key={i} className={`border border-gold-500/25 p-2 text-center text-xs flex items-center justify-center min-h-[3.5rem] ${[0, 3, 12, 15].includes(i) ? "bg-purple-900/60" : "bg-navy-800/40"} text-cream-200/70`}>
+                    {["Sa Ra", "Ke", "", "3rd", "1st (Ar)", "4th", "12th", "10th", "2nd Ve", "Ju", "11th", "5th", "9th", "8th Ma", "Su Mo Me", ""].map((cell, i) => (
+                      <div key={i} className={`border border-gold-500/25 p-2 text-center text-xs flex items-center justify-center min-h-[3.5rem] ${[2, 7, 8, 15].includes(i) ? "bg-purple-900/60" : "bg-navy-800/40"} text-cream-200/70`}>
                         {cell}
                       </div>
                     ))}
@@ -191,82 +402,115 @@ export default function KundliPage() {
                 </div>
                 <div>
                   <h3 className="text-gold-400 text-xs font-semibold uppercase tracking-wider mb-3">Planet Positions</h3>
-                  <div className="space-y-2">
-                    {planets.slice(0, 7).map((p) => (
-                      <div key={p.name} className="flex items-center justify-between py-1.5 border-b border-purple-800/30 text-xs">
+                  <div className="space-y-1.5">
+                    {planets.map((p) => (
+                      <div key={p.name} className="flex items-center justify-between py-1.5 border-b border-purple-800/25 text-xs">
                         <div className="flex items-center gap-2 w-1/3">
                           <span className="text-gold-400 text-base">{p.symbol}</span>
                           <span className="text-cream-200/80 font-medium">{p.name}</span>
                         </div>
-                        <span className="text-cream-200/60">{p.position}</span>
-                        <span className="text-purple-400">{p.house} House</span>
+                        <span className="text-cream-200/55">{p.position}</span>
+                        <span className="text-purple-400 text-xs">{p.house}</span>
                       </div>
                     ))}
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Dasha */}
-            <div className="glass-card rounded-3xl p-6 md:p-8">
-              <h3 className="text-cream-100 font-bold text-lg mb-4">Vimshottari Dasha (Planetary Periods)</h3>
-              <div className="space-y-3">
-                {dashas.map((d) => (
-                  <div key={d.planet} className={`flex items-center gap-4 p-3 rounded-xl ${d.active ? "bg-gold-500/10 border border-gold-500/30" : "bg-purple-900/20"}`}>
-                    <div className={`w-2 h-2 rounded-full flex-shrink-0 ${d.active ? "bg-gold-400 animate-pulse" : "bg-purple-600"}`} />
-                    <div className="flex-1">
-                      <div className="flex items-center gap-2">
-                        <span className={`font-semibold text-sm ${d.active ? "text-gold-400" : "text-cream-200/75"}`}>{d.planet} Dasha</span>
-                        {d.active && <span className="text-xs bg-gold-500/20 text-gold-400 px-2 py-0.5 rounded-full border border-gold-500/30">Current</span>}
-                      </div>
-                      <div className="text-cream-200/50 text-xs">{d.start} – {d.end} • {d.years} years</div>
+              {/* Dasha timeline */}
+              <div className="mb-6">
+                <h3 className="text-cream-100 font-bold text-sm mb-3">Vimshottari Dasha Timeline</h3>
+                <div className="space-y-2">
+                  {[
+                    { planet: "Mars", period: "2006–2013", active: false },
+                    { planet: "Rahu", period: "2013–2031", active: true },
+                    { planet: "Jupiter", period: "2031–2047", active: false },
+                    { planet: "Saturn", period: "2047–2066", active: false },
+                  ].map((d) => (
+                    <div key={d.planet} className={`flex items-center gap-3 px-4 py-2.5 rounded-xl ${d.active ? "bg-gold-500/10 border border-gold-500/25" : "bg-purple-900/20"}`}>
+                      <div className={`w-2 h-2 rounded-full flex-shrink-0 ${d.active ? "bg-gold-400 animate-pulse" : "bg-purple-600"}`} />
+                      <span className={`text-sm font-semibold ${d.active ? "text-gold-400" : "text-cream-200/65"}`}>{d.planet} Dasha</span>
+                      {d.active && <span className="text-xs bg-gold-500/20 text-gold-400 px-2 py-0.5 rounded-full border border-gold-500/25 ml-1">Current</span>}
+                      <span className="ml-auto text-cream-200/45 text-xs">{d.period}</span>
                     </div>
-                    <div className="text-xs text-cream-200/50">{d.years}y</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Free summary */}
-            <div className="glass-card rounded-3xl p-6 md:p-8">
-              <h3 className="text-cream-100 font-bold text-lg mb-4">AI Analysis Summary</h3>
-              <div className="grid sm:grid-cols-2 gap-4 mb-6">
-                {[
-                  { label: "Personality", text: "Natural leader with strong intuition. Highly creative and emotionally sensitive with great determination.", icon: "🧠" },
-                  { label: "Career", text: "Best suited for management, creative arts, healthcare, or government roles. Jupiter in 9th house favors travel.", icon: "💼" },
-                  { label: "Relationships", text: "Deeply loyal and caring partner. 2026-2028 is an excellent period for marriage and long-term relationships.", icon: "❤️" },
-                  { label: "Finance", text: "Saturn in 10th house indicates hard work leading to financial stability after age 32. Invest wisely post-2026.", icon: "💰" },
-                ].map((item) => (
-                  <div key={item.label} className="bg-purple-900/30 rounded-2xl p-4">
-                    <div className="flex items-center gap-2 mb-2">
-                      <span className="text-xl">{item.icon}</span>
-                      <span className="text-gold-400 text-sm font-semibold">{item.label}</span>
-                    </div>
-                    <p className="text-cream-200/70 text-sm leading-relaxed">{item.text}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Upgrade CTA */}
-              <div className="relative rounded-2xl overflow-hidden">
-                <div className="absolute inset-0 bg-gradient-to-r from-purple-900 to-navy-800 opacity-95" />
-                <div className="relative p-6 text-center">
-                  <Lock className="w-8 h-8 text-gold-400 mx-auto mb-3" />
-                  <h4 className="text-cream-100 font-bold text-lg mb-2">Unlock Your Complete 50-Page Report</h4>
-                  <p className="text-cream-200/65 text-sm mb-4 max-w-md mx-auto">
-                    Get detailed analysis of all 12 houses, navamsha chart, yearly predictions, personalized remedies, and more.
-                  </p>
-                  <div className="flex flex-wrap justify-center gap-3">
-                    <Link href="/pricing" className="btn-gold px-6 py-2.5 rounded-xl">
-                      Unlock Full Report — ₹499
-                    </Link>
-                    <Link href="/astrologers" className="btn-purple px-6 py-2.5 rounded-xl text-sm">
-                      Talk to Astrologer
-                    </Link>
-                  </div>
+                  ))}
                 </div>
               </div>
             </div>
+
+            {/* Detailed AI analysis */}
+            <div className="space-y-4">
+              <h3 className="text-cream-100 font-bold text-lg">📊 Detailed AI Analysis</h3>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {reportSections.map((section) => (
+                  <div key={section.title} className="glass-card rounded-2xl overflow-hidden card-hover">
+                    <div className={`bg-gradient-to-r ${section.color} px-5 py-3 flex items-center gap-2`}>
+                      <span className="text-xl">{section.icon}</span>
+                      <h4 className="text-cream-100 font-bold text-sm">{section.title}</h4>
+                    </div>
+                    <div className="p-5">
+                      <p className="text-cream-200/75 text-sm leading-relaxed">{section.preview}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Remedies */}
+            <div className="glass-card rounded-3xl p-6 md:p-8">
+              <h3 className="text-cream-100 font-bold text-lg mb-4">🙏 Personalised Vedic Remedies</h3>
+              <p className="text-cream-200/55 text-sm mb-5">Based on your planetary positions, our AI recommends these Vedic remedies:</p>
+              <div className="grid sm:grid-cols-2 gap-4">
+                {remedies.map((r) => (
+                  <div key={r.planet} className="bg-purple-900/40 rounded-2xl p-4">
+                    <div className="flex items-center gap-2 mb-2">
+                      <span className="text-xl">{r.icon}</span>
+                      <span className="text-gold-400 text-sm font-bold">{r.planet}</span>
+                    </div>
+                    <p className="text-cream-200/70 text-sm leading-relaxed">{r.remedy}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Lucky details */}
+            <div className="glass-card rounded-3xl p-6 md:p-8">
+              <h3 className="text-cream-100 font-bold text-lg mb-5">🍀 Your Lucky Elements</h3>
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-4">
+                {[
+                  { label: "Lucky Numbers", value: "3, 6, 9", icon: "🔢" },
+                  { label: "Lucky Colours", value: "Yellow, Orange", icon: "🎨" },
+                  { label: "Lucky Day", value: "Thursday", icon: "📅" },
+                  { label: "Lucky Gemstone", value: "Yellow Sapphire", icon: "💎" },
+                  { label: "Lucky Direction", value: "North-East", icon: "🧭" },
+                  { label: "Lucky Metal", value: "Gold", icon: "⚱️" },
+                ].map((item) => (
+                  <div key={item.label} className="bg-purple-900/30 rounded-xl p-4 text-center">
+                    <div className="text-2xl mb-1">{item.icon}</div>
+                    <div className="text-cream-100 font-bold text-sm">{item.value}</div>
+                    <div className="text-cream-200/50 text-xs mt-0.5">{item.label}</div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* CTA */}
+            <div className="flex flex-col sm:flex-row gap-3">
+              <button className="flex-1 btn-gold py-3.5 rounded-xl font-bold flex items-center justify-center gap-2">
+                <Download className="w-4 h-4" /> Download Full PDF Report
+              </button>
+              <button
+                onClick={() => { setStep(0); setForm({ name: "", dob: "", time: "", place: "", gender: "male" }); }}
+                className="flex-1 btn-purple py-3.5 rounded-xl font-semibold text-sm"
+              >
+                Generate Another Kundli
+              </button>
+            </div>
+            <p className="text-center text-cream-200/35 text-xs">
+              Report saved to your{" "}
+              <Link href="/dashboard" className="text-gold-400 hover:text-gold-300">dashboard</Link>{" "}
+              · Valid for 1 year · Share via WhatsApp
+            </p>
           </div>
         )}
       </div>
