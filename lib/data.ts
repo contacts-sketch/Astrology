@@ -1,3 +1,15 @@
+export const dashaData = [
+  { planet: "Sun", start: "1990", end: "1996", years: 6, active: false },
+  { planet: "Moon", start: "1996", end: "2006", years: 10, active: false },
+  { planet: "Mars", start: "2006", end: "2013", years: 7, active: false },
+  { planet: "Rahu", start: "2013", end: "2031", years: 18, active: true },
+  { planet: "Jupiter", start: "2031", end: "2047", years: 16, active: false },
+  { planet: "Saturn", start: "2047", end: "2066", years: 19, active: false },
+  { planet: "Mercury", start: "2066", end: "2083", years: 17, active: false },
+  { planet: "Ketu", start: "2083", end: "2090", years: 7, active: false },
+  { planet: "Venus", start: "2090", end: "2110", years: 20, active: false },
+];
+
 export const astrologers = [
   {
     id: "1",

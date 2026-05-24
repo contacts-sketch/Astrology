@@ -54,13 +54,19 @@ export default function Hero() {
 
             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-bold text-cream-100 leading-tight mb-4">
               Get Your{" "}
-              <span className="gradient-text">AI Horoscope</span>{" "}
+              <span className="gradient-text">AI Kundli</span>{" "}
               in{" "}
               <span className="text-gold-400">30 Seconds</span>
             </h1>
-            <p className="text-cream-200/70 text-lg mb-6 leading-relaxed max-w-xl">
-              Ancient Vedic wisdom meets cutting-edge AI. Get instant Kundli analysis, talk to verified human astrologers, and unlock the secrets of your destiny.
+            <p className="text-cream-200/70 text-lg mb-4 leading-relaxed max-w-xl">
+              100% AI-generated Vedic Kundli — no human needed. Enter your birth details, pay ₹99, and receive a complete 50-page personalised report instantly.
             </p>
+            {/* Price pill */}
+            <div className="inline-flex items-center gap-3 mb-6 bg-gold-500/10 border border-gold-500/30 rounded-full px-5 py-2">
+              <span className="text-cream-200/50 text-sm line-through">₹499</span>
+              <span className="text-gold-400 font-bold text-xl">₹99</span>
+              <span className="text-green-400 text-xs font-semibold bg-green-500/10 px-2 py-0.5 rounded-full">80% OFF · Limited Time</span>
+            </div>
 
             {/* Stats */}
             <div className="flex flex-wrap gap-6 mb-8">
@@ -82,7 +88,7 @@ export default function Hero() {
             {/* CTA buttons */}
             <div className="flex flex-wrap gap-4">
               <Link href="/kundli" className="btn-gold px-7 py-3.5 rounded-xl text-base inline-flex items-center gap-2">
-                <span>🔯</span> Generate Free Kundli
+                <span>🔯</span> Get AI Kundli — ₹99
               </Link>
               <Link href="/astrologers" className="btn-purple px-7 py-3.5 rounded-xl text-base inline-flex items-center gap-2">
                 <Users className="w-5 h-5" /> Talk to Astrologer
@@ -92,9 +98,9 @@ export default function Hero() {
             {/* Trust badges */}
             <div className="flex flex-wrap gap-4 mt-6">
               {[
-                { icon: Shield, label: "Verified Astrologers" },
-                { icon: Shield, label: "Secure Payments" },
-                { icon: Sparkles, label: "Instant AI Report" },
+                { icon: Sparkles, label: "100% AI Generated" },
+                { icon: Shield, label: "Razorpay Secured" },
+                { icon: Shield, label: "Instant Delivery" },
               ].map(({ icon: Icon, label }) => (
                 <div key={label} className="flex items-center gap-1.5 text-cream-200/60 text-xs">
                   <Icon className="w-3.5 h-3.5 text-gold-500" />
@@ -115,8 +121,8 @@ export default function Hero() {
                   ✦
                 </div>
                 <div>
-                  <h2 className="text-cream-100 font-bold text-lg">Free Kundli Generator</h2>
-                  <p className="text-cream-200/60 text-xs">Enter birth details for AI analysis</p>
+                  <h2 className="text-cream-100 font-bold text-lg">AI Kundli — ₹99</h2>
+                  <p className="text-cream-200/60 text-xs">Enter birth details · Pay ₹99 · Get full report</p>
                 </div>
               </div>
 
@@ -153,10 +159,10 @@ export default function Hero() {
                 </div>
 
                 <Link href="/kundli" className="block w-full text-center btn-gold py-3.5 rounded-xl text-base font-bold mt-2">
-                  🔯 Generate My Free Kundli
+                  🔯 Get My AI Kundli — ₹99
                 </Link>
                 <p className="text-center text-cream-200/40 text-xs">
-                  No credit card required • Instant AI report • 100% private
+                  AI-generated • 50-page report • Instant delivery • 100% private
                 </p>
               </div>
             </div>
